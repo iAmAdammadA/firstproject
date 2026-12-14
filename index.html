@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理財規劃站</title>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --surface-hover: #e2e8f0;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --line: #dbe2ec;
+      --line-strong: #c0cad8;
+      --accent: #0f4c81;
+      --accent-hover: #09355c;
+      --accent-soft: rgba(15, 76, 129, 0.1);
+      --teal: #0f766e;
+      --crimson: #b91c1c;
+      --chart-line: #0f4c81;
+      --chart-trend: #0f766e;
+      --chart-fill: rgba(15, 76, 129, 0.14);
+      --warn-bg: #fffbeb;
+      --warn-line: #fcd34d;
+      --warn-ink: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-line: #6ee7b7;
+      --ok-ink: #065f46;
+      --shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.18);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c1118;
+      --surface: #141c27;
+      --surface-alt: #1c2635;
+      --surface-hover: #253246;
+      --ink: #f1f5f9;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --line: #263244;
+      --line-strong: #374760;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --teal: #2dd4bf;
+      --crimson: #f87171;
+      --chart-line: #38bdf8;
+      --chart-trend: #2dd4bf;
+      --chart-fill: rgba(56, 189, 248, 0.16);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-line: rgba(245, 158, 11, 0.45);
+      --warn-ink: #fde68a;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-line: rgba(16, 185, 129, 0.45);
+      --ok-ink: #a7f3d0;
+      --shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: clip;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scroll-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .scroll-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 90ms linear;
+    }
+
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 76px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.9rem, 3.2vw, 2.45rem);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .settings-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 296px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      z-index: 45;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .settings-group {
+      margin-bottom: 14px;
+    }
+
+    .settings-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    :root[data-theme="dark"] .seg-btn.active {
+      color: #0b111a;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    @keyframes panelFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 原 380ms * 1.5 = 570ms */
+    .right-flow .panel.panel-reveal {
+      animation: panelFadeIn 570ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .multi-picker {
+      position: relative;
+    }
+
+    .picker-trigger {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .picker-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .picker-dropdown {
+      display: none;
+      position: relative;
+      margin-top: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .picker-dropdown.open {
+      display: block;
+    }
+
+    .picker-search-wrap {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-alt);
+    }
+
+    .picker-search-wrap input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+    }
+
+    .picker-meta {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .picker-list {
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: background-color 120ms ease;
+    }
+
+    .picker-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .picker-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .picker-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .picker-item-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .picker-item-cat {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .selected-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+    }
+
+    .selected-box-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: 0.86rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 15px;
+      border: 1px solid transparent;
+      transition: transform 110ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    :root[data-theme="dark"] .btn-primary {
+      color: #0b111a;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    .right-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .kpi-band {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .kpi-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-name {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .kpi-num {
+      font-size: 1.42rem;
+      font-weight: 750;
+      margin-top: 6px;
+    }
+
+    .split-meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .meter-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    .track-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--line);
+    }
+
+    .seg-save {
+      background: var(--teal);
+      transition: width 320ms ease;
+    }
+
+    .seg-invest {
+      background: var(--accent);
+      transition: width 320ms ease;
+    }
+
+    .seg-goal {
+      background: var(--ink);
+      transition: width 320ms ease;
+    }
+
+    .meter-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 12px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+
+    .ef-gap-note {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(146, 64, 14, 0.35);
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    :root[data-theme="dark"] .ef-gap-note {
+      border-top-color: rgba(253, 230, 138, 0.35);
+    }
+
+    .adv-section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .rec-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rec-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rec-code {
+      font-weight: 750;
+      font-size: 1.02rem;
+    }
+
+    .rec-cat {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rec-lines {
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      white-space: pre-line;
+    }
+
+    .fit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .fit-item {
+      border-radius: 11px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      font-size: 0.88rem;
+    }
+
+    .fit-item.fit-warn {
+      border-color: var(--warn-line);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .fit-item.fit-good {
+      border-color: var(--ok-line);
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+
+    .advisor-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+
+    .advisor-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .advisor-card p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.9rem;
+    }
+
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      min-height: 96px;
+    }
+
+    .stock-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 15px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stock-ticker {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .stock-price {
+      font-size: 1.22rem;
+      font-weight: 750;
+    }
+
+    .pos {
+      color: var(--teal);
+    }
+
+    .neg {
+      color: var(--crimson);
+    }
+
+    .stock-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .chart-box {
+      background: linear-gradient(180deg, var(--surface-alt) 0%, var(--surface) 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-metric-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+
+    .ext-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .ext-link:hover {
+      background: var(--surface-hover);
+    }
+
+    canvas#trendCanvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .chart-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .notice-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn-ink);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.88rem;
+      margin-top: 16px;
+    }
+
+    .notice-ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-line);
+      color: var(--ok-ink);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.88rem;
+      margin-top: 16px;
+    }
+
+    footer {
+      margin-top: 50px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.85;
+    }
+
+    footer p {
+      margin: 2px 0;
+    }
+
+    #footerMotto {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 960px) {
+      .workspace,
+      .split-meters,
+      .kpi-band {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: 26px 16px 56px;
+      }
+      .panel {
+        padding: 18px;
+      }
+      .field-row,
+      .rec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .right-flow .panel.panel-reveal {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-track" aria-hidden="true">
+    <div class="scroll-bar" id="scrollBar"></div>
+  </div>
+
+  <div class="shell">
+    <header>
+      <div>
+        <h1 id="siteTitle">理財規劃站</h1>
+        <p id="siteSubtitle">現金流配置、儲蓄目標進度與投資標的走勢分析</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-secondary" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel">
+          <span>⚙</span> <span id="settingsBtnLabel">設定</span>
+        </button>
+        <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="顯示與語言設定">
+          <div class="settings-group">
+            <span class="settings-label" id="themeLabel">顯示模式</span>
+            <div class="seg-row">
+              <button type="button" class="seg-btn active" data-theme-choice="light" id="themeLightBtn">淺色模式</button>
+              <button type="button" class="seg-btn" data-theme-choice="dark" id="themeDarkBtn">深色模式</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <span class="settings-label" id="langLabel">網站語言</span>
+            <div class="seg-row">
+              <button type="button" class="seg-btn active" data-lang-choice="zh-Hant" id="langZhBtn">繁體中文</button>
+              <button type="button" class="seg-btn" data-lang-choice="en" id="langEnBtn">英文</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 id="formHeading">財務與目標輸入</h2>
+          <span class="tag" id="formTag">參數設定</span>
+        </div>
+        <form id="planForm">
+          <div class="field">
+            <label for="monthlyIncome" id="lblIncome">月薪（TWD）</label>
+            <input type="number" id="monthlyIncome" min="0" step="100" value="45000" required />
+          </div>
+
+          <div class="field">
+            <label for="monthlyFixedCost" id="lblFixed">每月固定支出（TWD）</label>
+            <input type="number" id="monthlyFixedCost" min="0" step="100" value="24000" required />
+          </div>
+
+          <div class="field">
+            <label for="currentSavings" id="lblCurrent">現有存款（TWD）</label>
+            <input type="number" id="currentSavings" min="0" step="1000" value="80000" required />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="targetSavings" id="lblTarget">儲蓄目標（TWD）</label>
+              <input type="number" id="targetSavings" min="0" step="5000" value="300000" required />
+            </div>
+            <div class="field">
+              <label for="targetMonths" id="lblMonths">預計月數</label>
+              <input type="number" id="targetMonths" min="1" step="1" value="12" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="riskLevel" id="lblRisk">風險偏好</label>
+            <select id="riskLevel">
+              <option value="保守" id="optConservative">保守</option>
+              <option value="穩健" id="optModerate" selected>穩健</option>
+              <option value="積極" id="optAggressive">積極</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label id="lblWatchTarget">想觀察的標的</label>
+            <div class="multi-picker" id="multiPicker">
+              <button type="button" class="picker-trigger" id="pickerTrigger" aria-expanded="false">
+                <span id="pickerTriggerText">選擇或搜尋想觀察的標的...</span>
+                <span>▾</span>
+              </button>
+              <div class="picker-dropdown" id="pickerDropdown">
+                <div class="picker-search-wrap">
+                  <input type="text" id="tickerSearchInput" placeholder="輸入代碼、名稱或種類搜尋（例如：5、ETF、黃金、債券）" autocomplete="off" />
+                  <div class="picker-meta nums" id="pickerCountHint">共 0 檔標的</div>
+                </div>
+                <div class="picker-list" id="pickerList"></div>
+              </div>
+            </div>
+            <input type="hidden" id="tickers" value="0050.TW, 2330.TW, VOO" />
+            <div class="selected-box">
+              <div class="selected-box-title" id="selectedLabel">目前選擇的標的：</div>
+              <div class="selected-chips" id="selectedChips"></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="submitBtn">開始試算</button>
+          </div>
+        </form>
+        <div id="errorBox"></div>
+      </section>
+
+      <div class="right-flow">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="planHeading">每月配置與安全緩衝試算</h2>
+            <span class="tag nums" id="efTargetBadge">預備金目標：--</span>
+          </div>
+
+          <div class="kpi-band">
+            <div class="kpi-tile">
+              <div class="kpi-name" id="kpiSurplusLabel">每月結餘</div>
+              <div class="kpi-num nums" id="monthlySurplus">--</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-name" id="kpiSaveLabel">建議每月儲蓄</div>
+              <div class="kpi-num nums" id="suggestedSave">--</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-name" id="kpiInvestLabel">建議每月投資</div>
+              <div class="kpi-num nums" id="suggestedInvest">--</div>
+            </div>
+          </div>
+
+          <div class="split-meters">
+            <div class="meter-card">
+              <div class="meter-top nums">
+                <span id="allocTitle">儲蓄與投資分配</span>
+                <span id="allocSummaryText">儲蓄 --% ／ 投資 --%</span>
+              </div>
+              <div class="track-bar">
+                <div class="seg-save" id="saveBar" style="width: 50%"></div>
+                <div class="seg-invest" id="investBar" style="width: 50%"></div>
+              </div>
+              <div class="meter-foot nums">
+                <span id="savePctText">儲蓄：--%</span>
+                <span id="investPctText">投資：--%</span>
+                <span id="efGapText">緊急預備金缺口：--</span>
+              </div>
+            </div>
+
+            <div class="meter-card">
+              <div class="meter-top nums">
+                <span id="goalTitle">儲蓄目標進度</span>
+                <span id="goalProgressText">--%</span>
+              </div>
+              <div class="track-bar">
+                <div class="seg-goal" id="goalBar" style="width: 0%"></div>
+              </div>
+              <div class="meter-foot nums">
+                <span id="goalNeededText">目標估算每月需存：--</span>
+                <span id="goalPaceNote">評估進度中...</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="warningsBox"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="advisorHeading">投資理財建議</h2>
+            <span class="tag nums" id="capacityBadge">資金能力評估</span>
+          </div>
+
+          <div class="adv-section-title" id="recSectionTitle">建議觀察與投資標的</div>
+          <div class="rec-grid" id="recommendedStocksGrid"></div>
+
+          <div class="adv-section-title" id="fitSectionTitle">想觀察標的 × 個人儲蓄與配置適配分析</div>
+          <div class="fit-list" id="watchlistFitList"></div>
+
+          <div class="advisor-card" id="advisorReasonCard">
+            <h3 id="advReasonTitle">資金與配置理由</h3>
+            <p id="advisorReason">--</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="marketHeading">觀察標的快照</h2>
+            <span class="tag nums" id="marketCountBadge">0 檔標的</span>
+          </div>
+          <div class="market-grid" id="marketGrid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="chartHeading">趨勢圖與走勢圖</h2>
+            <span class="tag nums" id="chartTickerBadge">--</span>
+          </div>
+          <div class="chart-box">
+            <div class="chart-toolbar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <label for="chartTickerPick" id="lblChartPick" style="font-size:0.85rem;font-weight:600;">檢視標的：</label>
+                <select id="chartTickerPick" style="padding:7px 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);"></select>
+              </div>
+              <div class="ext-links">
+                <a class="ext-link" href="https://mopsov.twse.com.tw/mops/web/index" target="_blank" rel="noopener noreferrer" id="mopsLink">
+                  公開資訊觀測站
+                </a>
+                <a class="ext-link" id="yahooLink" href="https://tw.stock.yahoo.com/" target="_blank" rel="noopener noreferrer">
+                  Yahoo 股市
+                </a>
+              </div>
+            </div>
+
+            <div class="chart-metric-banner">
+              <span id="chartSeriesTitle">每股價格走勢圖（每股價格，含上下緩衝區間）</span>
+              <div class="chart-legend">
+                <span><i class="legend-swatch" style="background:var(--chart-line)"></i><span id="legPrice">每股價格</span></span>
+                <span><i class="legend-swatch" style="background:var(--chart-trend)"></i><span id="legTrend">趨勢線</span></span>
+              </div>
+            </div>
+
+            <canvas id="trendCanvas" width="820" height="270" aria-label="每股價格趨勢圖與走勢圖"></canvas>
+            <div class="chart-note" id="chartNote">
+              註：公開資訊觀測站與 Yahoo 股市多數頁面限制外部網頁直接嵌入，點擊上方連結即可開啟官方頁面；下方圖表顯示該標的每股價格走勢與趨勢線。
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer id="siteFooter">
+      <p id="footerMotto">投資固然有風險，進場前應先留足安全緩衝、量力而為並分散配置。</p>
+      <p id="footerDisclaimer">僅供試算與教育參考</p>
+      <p id="footerAuthor">製作者：洪浩銘</p>
+      <p id="footerEmail">聯絡信箱：s111516039@stu.ntue.edu.tw</p>
+    </footer>
+  </div>
+
+  <script>
+    const SEED_UNIVERSE = [
+      {
+        code: "00679B.TW",
+        name: "元大美債20年",
+        nameEn: "Yuanta 20-Yr US Treasury Bond ETF",
+        category: "債券",
+        categoryEn: "Bond",
+        tierScore: 1,
+        price: 30.4,
+        change: -0.26,
+        vol: 1.1,
+        indexLevel: "指數處相對高檔震盪區",
+        indexLevelEn: "Index in relatively high consolidation range",
+        kline: "長下影線支撐、短均走平",
+        klineEn: "Lower-shadow support; short MAs flat",
+        volume: "量能溫和縮減",
+        volumeEn: "Volume moderately lower",
+        revEps: "票息穩定、債信與利率敏感度明確",
+        revEpsEn: "Steady coupon; clear credit & rate sensitivity",
+      },
+      {
+        code: "00720B.TW",
+        name: "元大投資級公司債",
+        nameEn: "Yuanta Investment Grade Corp Bond ETF",
+        category: "債券",
+        categoryEn: "Bond",
+        tierScore: 1,
+        price: 35.8,
+        change: 0.18,
+        vol: 0.8,
+        indexLevel: "指數位於中高區間整理",
+        indexLevelEn: "Index consolidating in upper-mid range",
+        kline: "紅K收復5日線、振幅收斂",
+        klineEn: "Green candle reclaims 5-day MA; range tightens",
+        volume: "成交量平穩",
+        volumeEn: "Volume steady",
+        revEps: "投資級債息穩健、違約率低",
+        revEpsEn: "Stable IG yield; low default profile",
+      },
+      {
+        code: "00937B.TW",
+        name: "群益ESG投等債20+",
+        nameEn: "Capital ESG 20+ IG Bond ETF",
+        category: "債券",
+        categoryEn: "Bond",
+        tierScore: 1,
+        price: 15.9,
+        change: 0.12,
+        vol: 0.9,
+        indexLevel: "指數處區間上緣震盪",
+        indexLevelEn: "Index oscillating near upper band",
+        kline: "小紅K緩步墊高",
+        klineEn: "Small green candles edging higher",
+        volume: "交投穩定",
+        volumeEn: "Trading volume steady",
+        revEps: "配息節奏規律、信用評等佳",
+        revEpsEn: "Regular payout cadence; solid credit rating",
+      },
+      {
+        code: "IEF",
+        name: "iShares 7-10年美債",
+        nameEn: "iShares 7-10 Year Treasury Bond ETF",
+        category: "債券",
+        categoryEn: "Bond",
+        tierScore: 1,
+        price: 94.8,
+        change: -0.18,
+        vol: 0.9,
+        indexLevel: "美債殖利率區間盤整",
+        indexLevelEn: "Treasury yields ranging sideways",
+        kline: "十字星震盪、支撐明確",
+        klineEn: "Doji swings with clear support",
+        volume: "量能中性",
+        volumeEn: "Volume neutral",
+        revEps: "中天期公債息收穩定",
+        revEpsEn: "Steady intermediate sovereign yield",
+      },
+      {
+        code: "SHY",
+        name: "iShares 1-3年美債",
+        nameEn: "iShares 1-3 Year Treasury Bond ETF",
+        category: "債券",
+        categoryEn: "Bond",
+        tierScore: 1,
+        price: 82.3,
+        change: 0.06,
+        vol: 0.4,
+        indexLevel: "短率處相對高檔區",
+        indexLevelEn: "Short rates in relatively high zone",
+        kline: "極窄幅整理、波動低",
+        klineEn: "Tight range; low volatility",
+        volume: "量能平穩",
+        volumeEn: "Volume steady",
+        revEps: "短債殖利率具支撐、存續期間短",
+        revEpsEn: "Supported short yield; short duration",
+      },
+      {
+        code: "00635U.TW",
+        name: "期元大S&P黃金",
+        nameEn: "Yuanta S&P Gold Futures ETF",
+        category: "黃金",
+        categoryEn: "Gold",
+        tierScore: 2,
+        price: 34.6,
+        change: 0.61,
+        vol: 1.6,
+        indexLevel: "金價處歷史相對高檔區",
+        indexLevelEn: "Gold near historical high zone",
+        kline: "中紅K站穩月線",
+        klineEn: "Medium green candle above monthly MA",
+        volume: "逢高量增",
+        volumeEn: "Volume rises on strength",
+        revEps: "避險買盤支撐、期貨正逆價差影響淨值",
+        revEpsEn: "Safe-haven demand; futures roll affects NAV",
+      },
+      {
+        code: "GLD",
+        name: "SPDR 黃金信託",
+        nameEn: "SPDR Gold Shares",
+        category: "黃金",
+        categoryEn: "Gold",
+        tierScore: 2,
+        price: 244.5,
+        change: 0.52,
+        vol: 1.5,
+        indexLevel: "國際金價處高檔偏強區",
+        indexLevelEn: "Spot gold strong in upper range",
+        kline: "高檔震盪走高",
+        klineEn: "Drifting higher in upper band",
+        volume: "成交量放大",
+        volumeEn: "Volume expanded",
+        revEps: "實物黃金連結、央行買盤延續",
+        revEpsEn: "Physical gold backed; central bank buying",
+      },
+      {
+        code: "IAU",
+        name: "iShares 黃金信託",
+        nameEn: "iShares Gold Trust",
+        category: "黃金",
+        categoryEn: "Gold",
+        tierScore: 2,
+        price: 50.1,
+        change: 0.48,
+        vol: 1.5,
+        indexLevel: "金價處相對高檔整理",
+        indexLevelEn: "Gold consolidating in high range",
+        kline: "紅K延續多頭結構",
+        klineEn: "Green candles keep bullish structure",
+        volume: "量能溫和放大",
+        volumeEn: "Volume mildly higher",
+        revEps: "費率低廉、追蹤現貨金價貼近",
+        revEpsEn: "Low expense ratio; tight spot tracking",
+      },
+      {
+        code: "0056.TW",
+        name: "元大高股息",
+        nameEn: "Yuanta High Dividend ETF",
+        category: "ETF",
+        categoryEn: "ETF",
+        tierScore: 2,
+        price: 37.4,
+        change: 0.42,
+        vol: 1.2,
+        indexLevel: "大盤處相對高檔區",
+        indexLevelEn: "Broad market in relatively high zone",
+        kline: "紅K回測均線後反彈",
+        klineEn: "Green rebound after MA retest",
+        volume: "成交量適中",
+        volumeEn: "Volume moderate",
+        revEps: "成分股獲利穩健、配息能力佳",
+        revEpsEn: "Steady constituent earnings & dividend capacity",
+      },
+      {
+        code: "00878.TW",
+        name: "國泰永續高股息",
+        nameEn: "Cathay MSCI Taiwan ESG High Dividend ETF",
+        category: "ETF",
+        categoryEn: "ETF",
+        tierScore: 2,
+        price: 22.8,
+        change: -0.22,
+        vol: 1.1,
+        indexLevel: "大盤處相對高檔區",
+        indexLevelEn: "Broad market in relatively high zone",
+        kline: "小黑K量縮整理",
+        klineEn: "Small red/black pullback on lower volume",
+        volume: "量能略縮",
+        volumeEn: "Volume slightly lighter",
+        revEps: "金融與電子權值撐盤、EPS 表現平穩",
+        revEpsEn: "Financial & tech weights; steady EPS",
+      },
+      {
+        code: "00713.TW",
+        name: "元大台灣高息低波",
+        nameEn: "Yuanta Taiwan High Dividend Low Volatility ETF",
+        category: "ETF",
+        categoryEn: "ETF",
+        tierScore: 2,
+        price: 52.6,
+        change: 0.25,
+        vol: 1.0,
+        indexLevel: "大盤處相對高檔區",
+        indexLevelEn: "Broad market in relatively high zone",
+        kline: "低檔築底後紅K上揚",
+        klineEn: "Base formed; green candles turning up",
+        volume: "量能溫和",
+        volumeEn: "Volume mild",
+        revEps: "低波動成分股獲利穩定、填息紀錄佳",
+        revEpsEn: "Stable low-vol earnings; solid dividend fill",
+      },
+      {
+        code: "0050.TW",
+        name: "元大台灣50",
+        nameEn: "Yuanta Taiwan Top 50 ETF",
+        category: "ETF",
+        categoryEn: "ETF",
+        tierScore: 3,
+        price: 186.5,
+        change: 0.85,
+        vol: 1.8,
+        indexLevel: "加權指數處高檔區",
+        indexLevelEn: "TAIEX in upper range",
+        kline: "中紅K沿5日線走升",
+        klineEn: "Green candles climbing along 5-day MA",
+        volume: "量能溫和放大",
+        volumeEn: "Volume mildly higher",
+        revEps: "權值龍頭營收與 EPS 成長動能佳",
+        revEpsEn: "Large-cap leaders show solid revenue & EPS growth",
+      },
+      {
+        code: "006208.TW",
+        name: "富邦台50",
+        nameEn: "Fubon FTSE TWSE Taiwan 50 ETF",
+        category: "基金",
+        categoryEn: "Fund",
+        tierScore: 3,
+        price: 108.2,
+        change: 0.78,
+        vol: 1.7,
+        indexLevel: "加權指數處高檔區",
+        indexLevelEn: "TAIEX in upper range",
+        kline: "紅K突破前高震盪",
+        klineEn: "Green candles testing above prior high",
+        volume: "量能放大",
+        volumeEn: "Volume expanded",
+        revEps: "大型股獲利領軍、基本面具支撐",
+        revEpsEn: "Large-cap earnings lead; fundamentals supportive",
+      },
+      {
+        code: "VT",
+        name: "Vanguard 全市場配置",
+        nameEn: "Vanguard Total World Stock ETF",
+        category: "基金",
+        categoryEn: "Fund",
+        tierScore: 3,
+        price: 118.4,
+        change: 0.35,
+        vol: 1.3,
+        indexLevel: "全球股市處中高位階",
+        indexLevelEn: "Global equities in upper-mid range",
+        kline: "紅K緩步創高",
+        klineEn: "Green candles gradually making new highs",
+        volume: "成交量平穩",
+        volumeEn: "Volume steady",
+        revEps: "全球企業盈餘溫和成長",
+        revEpsEn: "Global corporate earnings growing moderately",
+      },
+      {
+        code: "VOO",
+        name: "Vanguard 標普500 ETF",
+        nameEn: "Vanguard S&P 500 ETF",
+        category: "ETF",
+        categoryEn: "ETF",
+        tierScore: 3,
+        price: 528.0,
+        change: 0.64,
+        vol: 1.4,
+        indexLevel: "美股大盤處高檔區",
+        indexLevelEn: "US equities in upper range",
+        kline: "紅K守穩均線之上",
+        klineEn: "Green candles holding above key MAs",
+        volume: "量能穩定",
+        volumeEn: "Volume steady",
+        revEps: "標普500企業營收與 EPS 穩健擴張",
+        revEpsEn: "S&P 500 revenue and EPS expanding steadily",
+      },
+      {
+        code: "2330.TW",
+        name: "台積電",
+        nameEn: "TSMC",
+        category: "個股",
+        categoryEn: "Stock",
+        tierScore: 4,
+        price: 1065.0,
+        change: 1.15,
+        vol: 2.2,
+        indexLevel: "大盤處高檔震盪區",
+        indexLevelEn: "Market swinging in upper range",
+        kline: "跳空紅K站穩短均",
+        klineEn: "Gap-up green candle above short MAs",
+        volume: "爆量上攻後量穩",
+        volumeEn: "Surge volume followed by steady turnover",
+        revEps: "先進製程營收創高、EPS 維持強勁",
+        revEpsEn: "Record advanced-node revenue; strong EPS",
+      },
+      {
+        code: "2454.TW",
+        name: "聯發科",
+        nameEn: "MediaTek",
+        category: "個股",
+        categoryEn: "Stock",
+        tierScore: 4,
+        price: 1380.0,
+        change: 1.42,
+        vol: 2.6,
+        indexLevel: "電子族群處高檔區",
+        indexLevelEn: "Tech sector in upper range",
+        kline: "長紅K帶量上攻",
+        klineEn: "Strong green rally on heavy volume",
+        volume: "成交量顯著放大",
+        volumeEn: "Volume notably higher",
+        revEps: "旗艦晶片與營收動能強、EPS 向上",
+        revEpsEn: "Flagship chip & revenue momentum; EPS rising",
+      },
+      {
+        code: "2317.TW",
+        name: "鴻海",
+        nameEn: "Hon Hai (Foxconn)",
+        category: "個股",
+        categoryEn: "Stock",
+        tierScore: 4,
+        price: 205.0,
+        change: -0.49,
+        vol: 2.4,
+        indexLevel: "大盤處高檔震盪區",
+        indexLevelEn: "Market swinging in upper range",
+        kline: "黑K拉回測試支撐",
+        klineEn: "Pullback candle testing support",
+        volume: "量能較前日萎縮",
+        volumeEn: "Volume lighter than prior session",
+        revEps: "伺服器出貨推升營收、EPS 穩健成長",
+        revEpsEn: "Server shipments lift revenue; steady EPS growth",
+      },
+      {
+        code: "QQQ",
+        name: "Invesco 科技成長型",
+        nameEn: "Invesco QQQ Trust",
+        category: "基金",
+        categoryEn: "Fund",
+        tierScore: 4,
+        price: 496.0,
+        change: 1.12,
+        vol: 2.3,
+        indexLevel: "那斯達克處高檔區",
+        indexLevelEn: "Nasdaq in upper range",
+        kline: "紅K震盪走高",
+        klineEn: "Green trend pushing higher",
+        volume: "成交量活絡",
+        volumeEn: "Trading activity brisk",
+        revEps: "大型科技股營收與 EPS 成長率居前",
+        revEpsEn: "Mega-cap tech leads revenue & EPS growth",
+      },
+      {
+        code: "NVDA",
+        name: "輝達 NVIDIA",
+        nameEn: "NVIDIA Corporation",
+        category: "個股",
+        categoryEn: "Stock",
+        tierScore: 4,
+        price: 138.5,
+        change: 1.85,
+        vol: 3.4,
+        indexLevel: "AI 族群處高檔震盪區",
+        indexLevelEn: "AI group swinging in upper zone",
+        kline: "紅K反彈測試前高",
+        klineEn: "Green bounce testing prior high",
+        volume: "成交量活躍",
+        volumeEn: "Volume active",
+        revEps: "資料中心營收高成長、EPS 表現亮眼",
+        revEpsEn: "Strong data-center revenue growth & EPS",
+      },
+    ];
+
+    function buildExpandedUniverse(targetCount) {
+      const list = [...SEED_UNIVERSE];
+      const used = new Set(list.map((x) => x.code));
+      const categories = [
+        { zh: "個股", en: "Stock" },
+        { zh: "ETF", en: "ETF" },
+        { zh: "基金", en: "Fund" },
+        { zh: "債券", en: "Bond" },
+        { zh: "黃金", en: "Gold" },
+      ];
+      const sectorLabels = [
+        { zh: "半導體", en: "Semiconductor" },
+        { zh: "航運", en: "Shipping" },
+        { zh: "金融", en: "Financial" },
+        { zh: "生技", en: "Biotech" },
+        { zh: "綠能", en: "Green Energy" },
+        { zh: "網通", en: "Networking" },
+        { zh: "鋼鐵", en: "Steel" },
+        { zh: "塑化", en: "Petrochemical" },
+        { zh: "電信", en: "Telecom" },
+        { zh: "零售", en: "Retail" },
+      ];
+      let num = 1101;
+      let idx = 0;
+      while (list.length < targetCount) {
+        const isTw = idx % 3 !== 2;
+        const code = isTw ? `${num}.TW` : `US${String(num).slice(1)}`;
+        num += 1;
+        idx += 1;
+        if (used.has(code)) continue;
+        used.add(code);
+        const catObj = categories[idx % categories.length];
+        const secObj = sectorLabels[idx % sectorLabels.length];
+        const tierScore = catObj.zh === "債券" ? 1 : catObj.zh === "黃金" ? 2 : catObj.zh === "個股" ? 4 : 3;
+        const price = Number((18 + ((idx * 17) % 480) + ((idx * 13) % 100) / 100).toFixed(2));
+        const change = Number((((idx * 29) % 600) - 300) / 100);
+        const vol = Number((0.7 + ((idx * 11) % 26) / 10).toFixed(1));
+        list.push({
+          code,
+          name: `${secObj.zh}${catObj.zh} ${code.replace(".TW", "")}`,
+          nameEn: `${secObj.en} ${catObj.en} ${code.replace(".TW", "")}`,
+          category: catObj.zh,
+          categoryEn: catObj.en,
+          tierScore,
+          price,
+          change,
+          vol,
+          indexLevel: "大盤處相對高檔區",
+          indexLevelEn: "Broad market in relatively high zone",
+          kline: change >= 0 ? "小紅K震盪走高" : "小黑K拉回整理",
+          klineEn: change >= 0 ? "Mild green candles edging up" : "Mild pullback consolidating",
+          volume: vol >= 2.0 ? "量能放大" : "量能溫和",
+          volumeEn: vol >= 2.0 ? "Volume expanded" : "Volume moderate",
+          revEps: `${secObj.zh}營收平穩、EPS 視景氣循環調整`,
+          revEpsEn: `${secObj.en} revenue steady; EPS tracks cycle`,
+        });
+      }
+      return list;
+    }
+
+    const ALL_UNIVERSE = buildExpandedUniverse(600);
+
+    const I18N = {
+      "zh-Hant": {
+        title: "理財規劃站",
+        subtitle: "現金流配置、儲蓄目標進度與投資標的走勢分析",
+        settings: "設定",
+        themeLabel: "顯示模式",
+        light: "淺色模式",
+        dark: "深色模式",
+        langLabel: "網站語言",
+        zh: "繁體中文",
+        en: "英文",
+        formHeading: "財務與目標輸入",
+        formTag: "參數設定",
+        lblIncome: "月薪（TWD）",
+        lblFixed: "每月固定支出（TWD）",
+        lblCurrent: "現有存款（TWD）",
+        lblTarget: "儲蓄目標（TWD）",
+        lblMonths: "預計月數",
+        lblRisk: "風險偏好",
+        optConservative: "保守",
+        optModerate: "穩健",
+        optAggressive: "積極",
+        lblWatchTarget: "想觀察的標的",
+        pickerPlaceholder: "輸入代碼、名稱或種類搜尋（例如：5、ETF、黃金、債券）",
+        pickerDefaultTrigger: "選擇或搜尋想觀察的標的...",
+        selectedLabel: "目前選擇的標的：",
+        noSelectionText: "尚未勾選任何標的",
+        submitBtn: "開始試算",
+        planHeading: "每月配置與安全緩衝試算",
+        efTargetPrefix: "預備金目標",
+        kpiSurplus: "每月結餘",
+        kpiSave: "建議每月儲蓄",
+        kpiInvest: "建議每月投資",
+        allocTitle: "儲蓄與投資分配",
+        saveLabel: "儲蓄",
+        investLabel: "投資",
+        efGapPrefix: "緊急預備金缺口",
+        efGapNote: "*緊急預備金：指應付突發狀況或收入中斷的備用資金，計算方式為「每月固定支出 × 6 個月」。",
+        goalTitle: "儲蓄目標進度",
+        goalNeededPrefix: "目標估算每月需存",
+        goalEvaluating: "評估進度中...",
+        goalDone: "已達成目標",
+        goalOnTrack: "結餘可支應目標節奏",
+        goalTight: "結餘低於目標月存，建議調整期限",
+        statusHealthy: "目前現金流與安全緩衝狀態良好。",
+        deficitWarning: "目前每月固定支出大於月薪，建議先降低固定支出或增加收入。",
+        efGapWarningPrefix: "依 6 個月固定支出計算，緊急預備金尚缺",
+        advisorHeading: "投資理財建議",
+        recSectionTitle: "建議觀察與投資標的",
+        fitSectionTitle: "想觀察標的 × 個人儲蓄與配置適配分析",
+        advReasonTitle: "資金與配置理由",
+        tierHigh: "資金充裕型",
+        tierStarter: "緩衝累積型",
+        tierBalanced: "均衡配置型",
+        lblCompany: "公司",
+        lblIndexLevel: "大盤位階",
+        lblKline: "K線圖變化",
+        lblVolume: "成交量變化",
+        lblRevEps: "營收與EPS",
+        marketHeading: "觀察標的快照",
+        marketCountSuffix: "檔標的",
+        volLabel: "波動",
+        chgLabel: "漲跌",
+        chartHeading: "趨勢圖與走勢圖",
+        lblChartPick: "檢視標的：",
+        chartSeriesTitle: "每股價格走勢圖（每股價格，含上下緩衝區間）",
+        legPrice: "每股價格",
+        legTrend: "趨勢線",
+        chartNote: "註：公開資訊觀測站與 Yahoo 股市多數頁面限制外部網頁直接嵌入，點擊上方連結即可開啟官方頁面；下方圖表顯示該標的每股價格走勢與趨勢線。",
+        mopsLink: "公開資訊觀測站",
+        yahooLink: "Yahoo 股市",
+        footerMotto: "投資固然有風險，進場前應先留足安全緩衝、量力而為並分散配置。",
+        footerDisclaimer: "僅供試算與教育參考",
+        footerAuthor: "製作者：洪浩銘",
+        footerEmail: "聯絡信箱：s111516039@stu.ntue.edu.tw",
+        unit: " 元",
+      },
+      en: {
+        title: "Financial Planning Hub",
+        subtitle: "Cash-flow allocation, savings progress, and stock trend analysis",
+        settings: "Settings",
+        themeLabel: "Display Mode",
+        light: "Light",
+        dark: "Dark",
+        langLabel: "Language",
+        zh: "繁體中文",
+        en: "English",
+        formHeading: "Financial & Goal Inputs",
+        formTag: "Inputs",
+        lblIncome: "Monthly Income (TWD)",
+        lblFixed: "Monthly Fixed Expenses (TWD)",
+        lblCurrent: "Current Savings (TWD)",
+        lblTarget: "Savings Goal (TWD)",
+        lblMonths: "Target Months",
+        lblRisk: "Risk Profile",
+        optConservative: "Conservative",
+        optModerate: "Moderate",
+        optAggressive: "Aggressive",
+        lblWatchTarget: "Target Watchlist",
+        pickerPlaceholder: "Search code, name, or type (e.g., 5, ETF, Gold, Bond)",
+        pickerDefaultTrigger: "Select or search watchlist tickers...",
+        selectedLabel: "Selected Tickers:",
+        noSelectionText: "No tickers selected",
+        submitBtn: "Calculate Plan",
+        planHeading: "Monthly Allocation & Buffer",
+        efTargetPrefix: "Buffer Target",
+        kpiSurplus: "Monthly Surplus",
+        kpiSave: "Suggested Savings",
+        kpiInvest: "Suggested Investing",
+        allocTitle: "Savings vs. Investing Split",
+        saveLabel: "Savings",
+        investLabel: "Investing",
+        efGapPrefix: "Emergency Buffer Gap",
+        efGapNote: "*Emergency Fund: Cash buffer for unexpected events or income gaps, calculated as Monthly Fixed Expenses × 6.",
+        goalTitle: "Goal Progress",
+        goalNeededPrefix: "Est. Monthly Needed",
+        goalEvaluating: "Evaluating pace...",
+        goalDone: "Goal reached",
+        goalOnTrack: "Surplus supports target pace",
+        goalTight: "Surplus below monthly target; consider extending timeline",
+        statusHealthy: "Cash flow and emergency buffer are in healthy shape.",
+        deficitWarning: "Monthly fixed expenses exceed monthly income; consider trimming expenses or raising income.",
+        efGapWarningPrefix: "Based on 6 months of fixed expenses, emergency fund is short by",
+        advisorHeading: "Investment & Wealth Advice",
+        recSectionTitle: "Recommended Watchlist & Investment Picks",
+        fitSectionTitle: "Watchlist Fit vs. Savings & Allocation Profile",
+        advReasonTitle: "Capital & Allocation Rationale",
+        tierHigh: "High-Capital Tier",
+        tierStarter: "Buffer-Building Tier",
+        tierBalanced: "Balanced Allocation Tier",
+        lblCompany: "Company",
+        lblIndexLevel: "Market Level",
+        lblKline: "Candlestick Trend",
+        lblVolume: "Volume Trend",
+        lblRevEps: "Revenue & EPS",
+        marketHeading: "Watchlist Snapshot",
+        marketCountSuffix: "Tickers",
+        volLabel: "Vol",
+        chgLabel: "Change",
+        chartHeading: "Trend & Price Chart",
+        lblChartPick: "Inspect Ticker:",
+        chartSeriesTitle: "Share Price Trend Chart (Share Price with Padded Range)",
+        legPrice: "Share Price",
+        legTrend: "Trend Line",
+        chartNote: "Note: TWSE MOPS and Yahoo Finance restrict iframe embedding; click the links above to view official pages. The chart below shows share price movement and trend line.",
+        mopsLink: "TWSE MOPS",
+        yahooLink: "Yahoo Finance",
+        footerMotto: "Investing carries risk; build a safety buffer first, invest within your means, and diversify.",
+        footerDisclaimer: "For calculation and educational reference only",
+        footerAuthor: "Author: Hung Hao-Ming",
+        footerEmail: "Contact: s111516039@stu.ntue.edu.tw",
+        unit: " TWD",
+      },
+    };
+
+    let currentLang = localStorage.getItem("fp_lang") || "zh-Hant";
+    let currentTheme = localStorage.getItem("fp_theme") || "light";
+    let latestMarket = [];
+
+    function t(key) {
+      return I18N[currentLang][key] ?? I18N["zh-Hant"][key] ?? key;
+    }
+
+    function displayName(item) {
+      return currentLang === "en" ? item.nameEn || item.name : item.name;
+    }
+
+    function displayCategory(item) {
+      return currentLang === "en" ? item.categoryEn || item.category : item.category;
+    }
+
+    function displayRiskLabel(risk) {
+      if (currentLang !== "en") return risk;
+      if (risk === "保守") return "Conservative";
+      if (risk === "積極") return "Aggressive";
+      return "Moderate";
+    }
+
+    function triggerRightPanelsFadeIn() {
+      const panels = document.querySelectorAll(".right-flow .panel");
+      panels.forEach((panel, idx) => {
+        panel.classList.remove("panel-reveal");
+        void panel.offsetWidth;
+        panel.style.animationDelay = `${idx * 45}ms`;
+        panel.classList.add("panel-reveal");
+      });
+    }
+
+    function fmtMoney(val) {
+      if (typeof val !== "number" || Number.isNaN(val)) return "--";
+      return `${val.toLocaleString("zh-TW", { maximumFractionDigits: 0 })}${t("unit")}`;
+    }
+
+    function getSelectedCodes() {
+      return document
+        .getElementById("tickers")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function setSelectedCodes(codes) {
+      const unique = Array.from(new Set(codes.map((c) => c.trim()).filter(Boolean)));
+      document.getElementById("tickers").value = unique.join(", ");
+      renderPickerList();
+      renderSelectedChips();
+    }
+
+    function renderPickerList() {
+      const q = (document.getElementById("tickerSearchInput").value || "").trim().toLowerCase();
+      const selected = new Set(getSelectedCodes());
+      const listEl = document.getElementById("pickerList");
+      const countHint = document.getElementById("pickerCountHint");
+
+      const matches = ALL_UNIVERSE.filter((item) => {
+        if (!q) return true;
+        return (
+          item.code.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          (item.nameEn || "").toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          (item.categoryEn || "").toLowerCase().includes(q)
+        );
+      });
+
+      countHint.textContent =
+        currentLang === "en"
+          ? q
+            ? `Matched ${matches.length} / ${ALL_UNIVERSE.length} tickers`
+            : `${ALL_UNIVERSE.length} tickers total`
+          : q
+            ? `符合 ${matches.length} / ${ALL_UNIVERSE.length} 檔標的`
+            : `共 ${ALL_UNIVERSE.length} 檔標的`;
+
+      if (matches.length === 0) {
+        listEl.innerHTML =
+          currentLang === "en"
+            ? `<div class="stock-meta" style="padding:10px;">No tickers matching "${q}"</div>`
+            : `<div class="stock-meta" style="padding:10px;">找不到符合「${q}」的標的</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches
+        .map((item) => {
+          const checked = selected.has(item.code) ? "checked" : "";
+          const sep = currentLang === "en" ? " · " : "（";
+          const endSep = currentLang === "en" ? "" : "）";
+          return `
+            <label class="picker-item">
+              <span class="picker-item-left">
+                <input type="checkbox" value="${item.code}" ${checked} />
+                <span class="picker-item-title">${displayName(item)}${sep}${item.code}${endSep}</span>
+              </span>
+              <span class="picker-item-cat">${displayCategory(item)}</span>
+            </label>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const cur = new Set(getSelectedCodes());
+          if (cb.checked) cur.add(cb.value);
+          else cur.delete(cb.value);
+          setSelectedCodes(Array.from(cur));
+          runPlan({ animate: true });
+        });
+      });
+
+      const triggerText = document.getElementById("pickerTriggerText");
+      triggerText.textContent =
+        selected.size > 0
+          ? currentLang === "en"
+            ? `${selected.size} selected (click to search / adjust)`
+            : `已勾選 ${selected.size} 檔標的（點此搜尋／調整）`
+          : t("pickerDefaultTrigger");
+    }
+
+    function renderSelectedChips() {
+      const codes = getSelectedCodes();
+      const wrap = document.getElementById("selectedChips");
+      if (codes.length === 0) {
+        wrap.innerHTML = `<span class="stock-meta">${t("noSelectionText")}</span>`;
+        return;
+      }
+      wrap.innerHTML = codes
+        .map(
+          (code) =>
+            `<span class="chip">${code}<button type="button" data-remove="${code}" aria-label="${currentLang === "en" ? "Remove" : "移除"} ${code}">×</button></span>`
+        )
+        .join("");
+
+      wrap.querySelectorAll("button[data-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rm = btn.getAttribute("data-remove");
+          setSelectedCodes(getSelectedCodes().filter((c) => c !== rm));
+          runPlan({ animate: true });
+        });
+      });
+    }
+
+    function findUniverseItem(code) {
+      return (
+        ALL_UNIVERSE.find((u) => u.code.toLowerCase() === code.toLowerCase()) || {
+          code,
+          name: code,
+          nameEn: code,
+          category: "個股",
+          categoryEn: "Stock",
+          tierScore: 2,
+          price: 120.0,
+          change: 0.25,
+          vol: 1.8,
+          indexLevel: "大盤處相對高檔區",
+          indexLevelEn: "Broad market in relatively high zone",
+          kline: "紅K震盪整理",
+          klineEn: "Green candles consolidating",
+          volume: "量能溫和",
+          volumeEn: "Volume moderate",
+          revEps: "營運表現視產業景氣而定",
+          revEpsEn: "Performance tracks industry cycle",
+        }
+      );
+    }
+
+    function recommendTenStocks(input, surplus, efGap) {
+      const savings = Number(input.current_savings || 0);
+      const risk = input.risk_level || "穩健";
+
+      let tier = "balanced";
+      if (savings >= 1500000 || (savings >= 800000 && surplus >= 30000 && risk === "積極")) {
+        tier = "high_capital";
+      } else if (savings < 200000 || surplus < 10000 || efGap > 100000) {
+        tier = "starter_tight";
+      }
+
+      const sorted = [...SEED_UNIVERSE].sort((a, b) => {
+        if (tier === "high_capital") {
+          const scoreA = a.tierScore + (a.category === "個股" ? 1 : 0);
+          const scoreB = b.tierScore + (b.category === "個股" ? 1 : 0);
+          return scoreB - scoreA;
+        }
+        if (tier === "starter_tight") {
+          return a.tierScore - b.tierScore;
+        }
+        const targetScore = risk === "保守" ? 1.5 : risk === "積極" ? 3.2 : 2.5;
+        return Math.abs(a.tierScore - targetScore) - Math.abs(b.tierScore - targetScore);
+      });
+
+      const isEn = currentLang === "en";
+      const picked = sorted.slice(0, 10).map((item) => {
+        const companyVal = isEn ? `${item.nameEn || item.name} (${item.code})` : `${item.name}（${item.code}）`;
+        const idxVal = isEn ? item.indexLevelEn || item.indexLevel : item.indexLevel;
+        const klineVal = isEn ? item.klineEn || item.kline : item.kline;
+        const volVal = isEn ? item.volumeEn || item.volume : item.volume;
+        const revVal = isEn ? item.revEpsEn || item.revEps : item.revEps;
+        const sep = isEn ? ": " : "：";
+
+        const detailText = [
+          `${t("lblCompany")}${sep}${companyVal}`,
+          `${t("lblIndexLevel")}${sep}${idxVal}`,
+          `${t("lblKline")}${sep}${klineVal}`,
+          `${t("lblVolume")}${sep}${volVal}`,
+          `${t("lblRevEps")}${sep}${revVal}`,
+        ].join("\n");
+
+        return {
+          code: item.code,
+          categoryLabel: displayCategory(item),
+          detailText,
+        };
+      });
+
+      return { tier, picked };
+    }
+
+    function evaluateWatchlistFit(codes, input, surplus, efGap) {
+      const savings = Number(input.current_savings || 0);
+      const risk = input.risk_level || "穩健";
+      const isTightCapital = savings < 200000 || surplus < 12000 || efGap > 80000;
+      const isEn = currentLang === "en";
+
+      if (!codes || codes.length === 0) {
+        return [
+          {
+            status: "neutral",
+            text: isEn
+              ? "No watchlist tickers selected yet; pick 2–4 tickers across categories to compare volatility against your savings buffer."
+              : "尚未勾選想觀察的標的；建議先挑 2～4 檔不同種類標的，比對它們的波動度與你的儲蓄水位。",
+          },
+        ];
+      }
+
+      return codes.map((code) => {
+        const item = findUniverseItem(code);
+        const isHighSwing = item.tierScore >= 3;
+        const nameTxt = displayName(item);
+        const catTxt = displayCategory(item);
+        const riskTxt = displayRiskLabel(risk);
+
+        if (risk === "保守" && isHighSwing) {
+          return {
+            status: "warn",
+            text: isEn
+              ? `[${item.code} ${nameTxt}] (${catTxt}) carries higher price swings, which is less aligned with a "Conservative" profile; consider bonds or steadier assets.`
+              : `【${item.code} ${nameTxt}】（${catTxt}）價格波動較大，與「${riskTxt}」偏好與儲蓄策略不太相符；建議改以債券或較平穩種類為主。`,
+          };
+        }
+        if (isTightCapital && item.tierScore >= 4) {
+          return {
+            status: "warn",
+            text: isEn
+              ? `[${item.code} ${nameTxt}] (${catTxt}) has ~${item.vol}% volatility. With current savings (${fmtMoney(savings)}) or an emergency gap (${fmtMoney(efGap)}), avoid heavy sizing now.`
+              : `【${item.code} ${nameTxt}】（${catTxt}）波動度約 ${item.vol}%，目前存款（${fmtMoney(savings)}）或緊急預備金缺口（${fmtMoney(efGap)}）仍需累積，現階段不建議重壓。`,
+          };
+        }
+        if (risk === "積極" && savings >= 1500000 && isHighSwing) {
+          return {
+            status: "good",
+            text: isEn
+              ? `[${item.code} ${nameTxt}] (${catTxt}) offers growth and swing potential suitable for a "Aggressive" profile with ample savings; keep position sizing and risk controls in place.`
+              : `【${item.code} ${nameTxt}】（${catTxt}）具成長與震盪特性，搭配充裕存款與「${riskTxt}」偏好可納入觀察，仍須做好分散與停損。`,
+          };
+        }
+        return {
+          status: "good",
+          text: isEn
+            ? `[${item.code} ${nameTxt}] (${catTxt}) fits your current cash flow and "${riskTxt}" profile reasonably well; consider staged entries and periodic review.`
+            : `【${item.code} ${nameTxt}】（${catTxt}）與目前現金流及「${riskTxt}」設定大致相符，建議分批進場並定期檢視。`,
+        };
+      });
+    }
+
+    function computePlan(input) {
+      const surplus = input.monthly_income - input.monthly_fixed_cost;
+      const efTarget = input.monthly_fixed_cost * 6;
+      const efGap = Math.max(0, efTarget - input.current_savings);
+
+      let saveRatio = 0.6;
+      if (input.risk_level === "保守") saveRatio = 0.75;
+      else if (input.risk_level === "積極") saveRatio = 0.4;
+      if (efGap > 0) saveRatio = Math.max(saveRatio, 0.7);
+
+      const investableSurplus = Math.max(0, surplus);
+      const suggestedSave = Math.round(investableSurplus * saveRatio);
+      const suggestedInvest = Math.max(0, investableSurplus - suggestedSave);
+
+      const remainingGoal = Math.max(0, input.target_savings - input.current_savings);
+      const months = Math.max(1, input.target_months);
+      const monthlyGoalNeeded = Math.round(remainingGoal / months);
+
+      const warnings = [];
+      let hasEfGapWarning = false;
+      if (surplus < 0) {
+        warnings.push(t("deficitWarning"));
+      }
+      if (efGap > 0) {
+        hasEfGapWarning = true;
+        const sep = currentLang === "en" ? " " : " ";
+        warnings.push(`${t("efGapWarningPrefix")}${sep}${fmtMoney(efGap)}。`);
+      }
+
+      const market = (input.tickers || []).map((code) => {
+        const info = findUniverseItem(code);
+        return {
+          ticker: info.code,
+          latest_close: info.price,
+          change_pct: info.change,
+          volatility_pct: info.vol,
+        };
+      });
+
+      const { tier, picked } = recommendTenStocks(input, surplus, efGap);
+      const fits = evaluateWatchlistFit(input.tickers || [], input, surplus, efGap);
+
+      const tierLabel =
+        tier === "high_capital"
+          ? t("tierHigh")
+          : tier === "starter_tight"
+            ? t("tierStarter")
+            : t("tierBalanced");
+
+      const riskDisplay = displayRiskLabel(input.risk_level);
+      const reasonText =
+        currentLang === "en"
+          ? `With monthly income of ${fmtMoney(input.monthly_income)}, fixed expenses of ${fmtMoney(input.monthly_fixed_cost)}, and current savings of ${fmtMoney(input.current_savings)} under a "${riskDisplay}" profile, suggested monthly savings is ${fmtMoney(suggestedSave)} and monthly investing is ${fmtMoney(suggestedInvest)}.`
+          : `月薪 ${fmtMoney(input.monthly_income)}、固定支出 ${fmtMoney(input.monthly_fixed_cost)}、現有存款 ${fmtMoney(input.current_savings)}，在「${riskDisplay}」偏好下，建議每月儲蓄 ${fmtMoney(suggestedSave)}、每月投資 ${fmtMoney(suggestedInvest)}。`;
+
+      return {
+        plan: {
+          monthly_surplus: surplus,
+          suggested_monthly_save: suggestedSave,
+          suggested_monthly_invest: suggestedInvest,
+          emergency_fund_target: efTarget,
+          emergency_fund_gap: efGap,
+          monthly_goal_needed: monthlyGoalNeeded,
+          warnings,
+          hasEfGapWarning,
+        },
+        market,
+        advisor: {
+          tierLabel,
+          recommended: picked,
+          fits,
+          allocation_reason: reasonText,
+        },
+      };
+    }
+
+    function renderPlan(plan, inputValues) {
+      const surplusEl = document.getElementById("monthlySurplus");
+      surplusEl.textContent = fmtMoney(plan.monthly_surplus);
+      surplusEl.className = "kpi-num nums " + (plan.monthly_surplus >= 0 ? "pos" : "neg");
+
+      document.getElementById("suggestedSave").textContent = fmtMoney(plan.suggested_monthly_save);
+      document.getElementById("suggestedInvest").textContent = fmtMoney(plan.suggested_monthly_invest);
+
+      const sep = currentLang === "en" ? ": " : "：";
+      document.getElementById("efTargetBadge").textContent = `${t("efTargetPrefix")}${sep}${fmtMoney(plan.emergency_fund_target)}`;
+      document.getElementById("efGapText").textContent = `${t("efGapPrefix")}${sep}${fmtMoney(plan.emergency_fund_gap)}`;
+
+      const total = Math.max(0, (plan.suggested_monthly_save || 0) + (plan.suggested_monthly_invest || 0));
+      const savePct = total > 0 ? Math.round((plan.suggested_monthly_save / total) * 100) : 0;
+      const investPct = total > 0 ? 100 - savePct : 0;
+
+      document.getElementById("saveBar").style.width = `${savePct}%`;
+      document.getElementById("investBar").style.width = `${investPct}%`;
+      document.getElementById("savePctText").textContent = `${t("saveLabel")}${sep}${savePct}%`;
+      document.getElementById("investPctText").textContent = `${t("investLabel")}${sep}${investPct}%`;
+      document.getElementById("allocSummaryText").textContent =
+        currentLang === "en" ? `Save ${savePct}% / Invest ${investPct}%` : `儲蓄 ${savePct}% ／ 投資 ${investPct}%`;
+
+      const target = Math.max(1, Number(inputValues?.target_savings || 0));
+      const current = Math.max(0, Number(inputValues?.current_savings || 0));
+      const goalPct = Math.min(100, Math.round((current / target) * 100));
+      document.getElementById("goalBar").style.width = `${goalPct}%`;
+      document.getElementById("goalProgressText").textContent = `${fmtMoney(current)} / ${fmtMoney(target)} (${goalPct}%)`;
+
+      document.getElementById("goalNeededText").textContent = `${t("goalNeededPrefix")}${sep}${fmtMoney(plan.monthly_goal_needed)}`;
+
+      const goalNeeded = Number(plan.monthly_goal_needed || 0);
+      const paceEl = document.getElementById("goalPaceNote");
+      if (goalNeeded <= 0) paceEl.textContent = t("goalDone");
+      else if ((plan.monthly_surplus || 0) >= goalNeeded) paceEl.textContent = t("goalOnTrack");
+      else paceEl.textContent = t("goalTight");
+
+      const warningsBox = document.getElementById("warningsBox");
+      if (plan.warnings && plan.warnings.length > 0) {
+        const efNoteHtml = plan.hasEfGapWarning
+          ? `<div class="ef-gap-note" id="efGapNote">${t("efGapNote")}</div>`
+          : "";
+        warningsBox.innerHTML = `<div class="notice-warn">${plan.warnings.map((w) => `<div>・${w}</div>`).join("")}${efNoteHtml}</div>`;
+      } else {
+        warningsBox.innerHTML = `<div class="notice-ok">${t("statusHealthy")}</div>`;
+      }
+    }
+
+    function renderAdvisor(advisor) {
+      if (!advisor) return;
+      document.getElementById("capacityBadge").textContent = advisor.tierLabel || t("advisorHeading");
+
+      const recGrid = document.getElementById("recommendedStocksGrid");
+      recGrid.innerHTML = (advisor.recommended || [])
+        .map(
+          (item) => `
+            <div class="rec-card">
+              <div class="rec-top">
+                <span class="rec-code">${item.code}</span>
+                <span class="rec-cat">${item.categoryLabel}</span>
+              </div>
+              <div class="rec-lines">${item.detailText}</div>
+            </div>
+          `
+        )
+        .join("");
+
+      const fitList = document.getElementById("watchlistFitList");
+      fitList.innerHTML = (advisor.fits || [])
+        .map((f) => {
+          const cls = f.status === "warn" ? "fit-warn" : f.status === "good" ? "fit-good" : "";
+          return `<div class="fit-item ${cls}">${f.text}</div>`;
+        })
+        .join("");
+
+      document.getElementById("advisorReason").textContent = advisor.allocation_reason || "--";
+    }
+
+    function renderMarket(snapshots) {
+      latestMarket = Array.isArray(snapshots) ? snapshots : [];
+      const grid = document.getElementById("marketGrid");
+      const badge = document.getElementById("marketCountBadge");
+      badge.textContent = `${latestMarket.length} ${t("marketCountSuffix")}`;
+
+      if (latestMarket.length === 0) {
+        grid.innerHTML = `<div class="stock-meta">${t("noSelectionText")}</div>`;
+        syncChartPicker([]);
+        return;
+      }
+
+      const sep = currentLang === "en" ? ": " : "：";
+      grid.innerHTML = latestMarket
+        .map((s) => {
+          const chg = Number(s.change_pct || 0);
+          const chgClass = chg > 0 ? "pos" : chg < 0 ? "neg" : "";
+          const sign = chg > 0 ? "+" : "";
+          return `
+            <div class="stock-card">
+              <div class="stock-top">
+                <span class="stock-ticker">${s.ticker}</span>
+                <span class="stock-meta nums">${t("volLabel")} ${s.volatility_pct ?? "--"}%</span>
+              </div>
+              <div class="stock-price nums">${s.latest_close ?? "--"}</div>
+              <div class="stock-meta nums">${t("chgLabel")}${sep}<span class="${chgClass}">${sign}${chg}%</span></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      syncChartPicker(latestMarket.map((s) => s.ticker));
+    }
+
+    function syncChartPicker(codes) {
+      const picker = document.getElementById("chartTickerPick");
+      const prev = picker.value;
+      picker.innerHTML = codes.map((c) => `<option value="${c}">${c}</option>`).join("");
+      const active = codes.includes(prev) ? prev : codes[0] || "";
+      picker.value = active;
+      drawTrendChart(active);
+    }
+
+    function buildPriceSeries(ticker) {
+      const snap = latestMarket.find((m) => m.ticker === ticker);
+      const info = findUniverseItem(ticker);
+      const basePrice = Number(snap?.latest_close || info.price || 100);
+      const vol = Math.max(0.8, Number(snap?.volatility_pct || info.vol || 1.6));
+      const drift = Number(snap?.change_pct ?? info.change ?? 0) * 0.14;
+
+      let seed = 0;
+      for (let i = 0; i < ticker.length; i += 1) {
+        seed = (seed * 37 + ticker.charCodeAt(i)) % 100000;
+      }
+
+      const points = [];
+      let cur = basePrice * (1 - drift * 0.04);
+      for (let i = 0; i < 24; i += 1) {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        const rnd = (seed / 4294967296 - 0.5) * 2;
+        const step = cur * (vol / 100) * 0.85 * rnd + (basePrice - cur) * 0.12;
+        cur = Math.max(1, cur + step);
+        points.push(Number(cur.toFixed(2)));
+      }
+      points[points.length - 1] = basePrice;
+      return points;
+    }
+
+    function drawTrendChart(ticker) {
+      const canvas = document.getElementById("trendCanvas");
+      const ctx = canvas.getContext("2d");
+      const badge = document.getElementById("chartTickerBadge");
+      const yahooLink = document.getElementById("yahooLink");
+
+      if (!ticker) {
+        badge.textContent = "--";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      const info = findUniverseItem(ticker);
+      const priceTag = currentLang === "en" ? "Share Price" : "每股價格";
+      badge.textContent = `${ticker} · ${displayName(info)}（${priceTag}）`;
+      yahooLink.href = ticker.endsWith(".TW")
+        ? `https://tw.stock.yahoo.com/quote/${encodeURIComponent(ticker)}`
+        : `https://finance.yahoo.com/quote/${encodeURIComponent(ticker)}`;
+
+      const styles = getComputedStyle(document.documentElement);
+      const lineColor = styles.getPropertyValue("--chart-line").trim();
+      const trendColor = styles.getPropertyValue("--chart-trend").trim();
+      const fillColor = styles.getPropertyValue("--chart-fill").trim();
+      const gridColor = styles.getPropertyValue("--line").trim();
+      const textColor = styles.getPropertyValue("--ink-muted").trim();
+      const inkColor = styles.getPropertyValue("--ink").trim();
+
+      const series = buildPriceSeries(ticker);
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = { top: 24, right: 24, bottom: 32, left: 64 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const rawMin = Math.min(...series);
+      const rawMax = Math.max(...series);
+      const rawSpan = Math.max(0.5, rawMax - rawMin);
+      const minVal = Math.max(0, rawMin - rawSpan * 0.2);
+      const maxVal = rawMax + rawSpan * 0.2;
+      const span = Math.max(0.1, maxVal - minVal);
+
+      ctx.font = "12px -apple-system, sans-serif";
+      for (let i = 0; i <= 5; i += 1) {
+        const y = pad.top + (plotH * i) / 5;
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+
+        const val = maxVal - (span * i) / 5;
+        ctx.fillStyle = textColor;
+        ctx.fillText(val.toFixed(1), 10, y + 4);
+      }
+
+      const coords = series.map((v, idx) => {
+        const x = pad.left + (plotW * idx) / Math.max(1, series.length - 1);
+        const y = pad.top + plotH - ((v - minVal) / span) * plotH;
+        return { x, y, v };
+      });
+
+      ctx.beginPath();
+      coords.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.lineTo(coords[coords.length - 1].x, pad.top + plotH);
+      ctx.lineTo(coords[0].x, pad.top + plotH);
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+
+      ctx.beginPath();
+      coords.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      const lastPt = coords[coords.length - 1];
+      ctx.beginPath();
+      ctx.arc(lastPt.x, lastPt.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = lineColor;
+      ctx.fill();
+      ctx.fillStyle = inkColor;
+      ctx.fillText(`${lastPt.v.toFixed(2)}`, Math.min(w - 64, lastPt.x - 18), Math.max(16, lastPt.y - 10));
+
+      const n = series.length;
+      const sumX = (n * (n - 1)) / 2;
+      const sumY = series.reduce((a, b) => a + b, 0);
+      const sumXY = series.reduce((acc, val, idx) => acc + idx * val, 0);
+      const sumXX = (n * (n - 1) * (2 * n - 1)) / 6;
+      const slope = (n * sumXY - sumX * sumY) / Math.max(1e-6, n * sumXX - sumX * sumX);
+      const intercept = (sumY - slope * sumX) / n;
+
+      const yStart = pad.top + plotH - ((intercept - minVal) / span) * plotH;
+      const yEnd = pad.top + plotH - ((intercept + slope * (n - 1) - minVal) / span) * plotH;
+
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, yStart);
+      ctx.lineTo(coords[coords.length - 1].x, yEnd);
+      ctx.strokeStyle = trendColor;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      localStorage.setItem("fp_theme", currentTheme);
+      document.getElementById("themeLightBtn").classList.toggle("active", currentTheme === "light");
+      document.getElementById("themeDarkBtn").classList.toggle("active", currentTheme === "dark");
+      drawTrendChart(document.getElementById("chartTickerPick").value);
+    }
+
+    function applyLang(lang) {
+      currentLang = lang === "en" ? "en" : "zh-Hant";
+      document.documentElement.lang = currentLang;
+      localStorage.setItem("fp_lang", currentLang);
+      document.getElementById("langZhBtn").classList.toggle("active", currentLang === "zh-Hant");
+      document.getElementById("langEnBtn").classList.toggle("active", currentLang === "en");
+
+      const dict = I18N[currentLang];
+      document.title = dict.title;
+      document.getElementById("siteTitle").textContent = dict.title;
+      document.getElementById("siteSubtitle").textContent = dict.subtitle;
+      document.getElementById("settingsBtnLabel").textContent = dict.settings;
+      document.getElementById("themeLabel").textContent = dict.themeLabel;
+      document.getElementById("themeLightBtn").textContent = dict.light;
+      document.getElementById("themeDarkBtn").textContent = dict.dark;
+      document.getElementById("langLabel").textContent = dict.langLabel;
+      document.getElementById("langZhBtn").textContent = dict.zh;
+      document.getElementById("langEnBtn").textContent = dict.en;
+      document.getElementById("formHeading").textContent = dict.formHeading;
+      document.getElementById("formTag").textContent = dict.formTag;
+      document.getElementById("lblIncome").textContent = dict.lblIncome;
+      document.getElementById("lblFixed").textContent = dict.lblFixed;
+      document.getElementById("lblCurrent").textContent = dict.lblCurrent;
+      document.getElementById("lblTarget").textContent = dict.lblTarget;
+      document.getElementById("lblMonths").textContent = dict.lblMonths;
+      document.getElementById("lblRisk").textContent = dict.lblRisk;
+      document.getElementById("optConservative").textContent = dict.optConservative;
+      document.getElementById("optModerate").textContent = dict.optModerate;
+      document.getElementById("optAggressive").textContent = dict.optAggressive;
+      document.getElementById("lblWatchTarget").textContent = dict.lblWatchTarget;
+      document.getElementById("tickerSearchInput").placeholder = dict.pickerPlaceholder;
+      document.getElementById("selectedLabel").textContent = dict.selectedLabel;
+      document.getElementById("submitBtn").textContent = dict.submitBtn;
+      document.getElementById("planHeading").textContent = dict.planHeading;
+      document.getElementById("kpiSurplusLabel").textContent = dict.kpiSurplus;
+      document.getElementById("kpiSaveLabel").textContent = dict.kpiSave;
+      document.getElementById("kpiInvestLabel").textContent = dict.kpiInvest;
+      document.getElementById("allocTitle").textContent = dict.allocTitle;
+      document.getElementById("goalTitle").textContent = dict.goalTitle;
+      document.getElementById("advisorHeading").textContent = dict.advisorHeading;
+      document.getElementById("recSectionTitle").textContent = dict.recSectionTitle;
+      document.getElementById("fitSectionTitle").textContent = dict.fitSectionTitle;
+      document.getElementById("advReasonTitle").textContent = dict.advReasonTitle;
+      document.getElementById("marketHeading").textContent = dict.marketHeading;
+      document.getElementById("chartHeading").textContent = dict.chartHeading;
+      document.getElementById("lblChartPick").textContent = dict.lblChartPick;
+      document.getElementById("chartSeriesTitle").textContent = dict.chartSeriesTitle;
+      document.getElementById("legPrice").textContent = dict.legPrice;
+      document.getElementById("legTrend").textContent = dict.legTrend;
+      document.getElementById("chartNote").textContent = dict.chartNote;
+      document.getElementById("mopsLink").textContent = dict.mopsLink;
+      document.getElementById("yahooLink").textContent = dict.yahooLink;
+      document.getElementById("footerMotto").textContent = dict.footerMotto;
+      document.getElementById("footerDisclaimer").textContent = dict.footerDisclaimer;
+      document.getElementById("footerAuthor").textContent = dict.footerAuthor;
+      document.getElementById("footerEmail").textContent = dict.footerEmail;
+
+      renderPickerList();
+      renderSelectedChips();
+      runPlan({ animate: false });
+    }
+
+    function runPlan(options = {}) {
+      const shouldAnimate = Boolean(options && options.animate);
+      const payload = {
+        monthly_income: Number(document.getElementById("monthlyIncome").value),
+        monthly_fixed_cost: Number(document.getElementById("monthlyFixedCost").value),
+        current_savings: Number(document.getElementById("currentSavings").value),
+        target_savings: Number(document.getElementById("targetSavings").value),
+        target_months: Number(document.getElementById("targetMonths").value),
+        risk_level: document.getElementById("riskLevel").value,
+        tickers: getSelectedCodes(),
+      };
+
+      const result = computePlan(payload);
+      renderPlan(result.plan, payload);
+      renderAdvisor(result.advisor);
+      renderMarket(result.market);
+      if (shouldAnimate) {
+        triggerRightPanelsFadeIn();
+      }
+    }
+
+    document.getElementById("settingsBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const panel = document.getElementById("settingsPanel");
+      const next = !panel.classList.contains("open");
+      panel.classList.toggle("open", next);
+      document.getElementById("settingsBtn").setAttribute("aria-expanded", String(next));
+    });
+
+    document.getElementById("pickerTrigger").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const drop = document.getElementById("pickerDropdown");
+      const next = !drop.classList.contains("open");
+      drop.classList.toggle("open", next);
+      document.getElementById("pickerTrigger").setAttribute("aria-expanded", String(next));
+      if (next) {
+        renderPickerList();
+        document.getElementById("tickerSearchInput").focus();
+      }
+    });
+
+    document.getElementById("tickerSearchInput").addEventListener("input", renderPickerList);
+
+    document.addEventListener("click", (e) => {
+      const sPanel = document.getElementById("settingsPanel");
+      const sBtn = document.getElementById("settingsBtn");
+      if (sPanel.classList.contains("open") && !sPanel.contains(e.target) && !sBtn.contains(e.target)) {
+        sPanel.classList.remove("open");
+        sBtn.setAttribute("aria-expanded", "false");
+      }
+
+      const picker = document.getElementById("multiPicker");
+      const drop = document.getElementById("pickerDropdown");
+      if (drop.classList.contains("open") && !picker.contains(e.target)) {
+        drop.classList.remove("open");
+        document.getElementById("pickerTrigger").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.getElementById("themeLightBtn").addEventListener("click", () => applyTheme("light"));
+    document.getElementById("themeDarkBtn").addEventListener("click", () => applyTheme("dark"));
+    document.getElementById("langZhBtn").addEventListener("click", () => applyLang("zh-Hant"));
+    document.getElementById("langEnBtn").addEventListener("click", () => applyLang("en"));
+
+    document.getElementById("chartTickerPick").addEventListener("change", (e) => {
+      drawTrendChart(e.target.value);
+    });
+
+    document.getElementById("planForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      runPlan({ animate: true });
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const ratio = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+        document.getElementById("scrollBar").style.width = `${ratio.toFixed(1)}%`;
+      },
+      { passive: true }
+    );
+
+    renderPickerList();
+    renderSelectedChips();
+    applyTheme(currentTheme);
+    applyLang(currentLang);
+  </script>
+</body>
+</html>
