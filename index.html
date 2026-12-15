@@ -197,15 +197,7 @@
       display: grid;
       grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
       gap: 26px;
-      align-items: end;
-    }
-
-    .input-panel {
-      position: sticky;
-      top: calc(100vh - 100%);
-      max-height: calc(100dvh - 48px);
-      overflow-y: auto;
-      z-index: 10;
+      align-items: start;
     }
 
     .panel {
@@ -870,19 +862,12 @@
       font-weight: 600;
     }
 
-    /* 平板直式與較窄螢幕：改為上下堆疊並取消跟隨捲動 */
+    /* 平板直式與較窄螢幕：改為上下堆疊 */
     @media (max-width: 1024px) {
       .workspace,
       .split-meters,
       .kpi-band {
         grid-template-columns: 1fr;
-        align-items: start;
-      }
-      .input-panel {
-        position: static;
-        top: auto;
-        max-height: none;
-        overflow-y: visible;
       }
     }
 
@@ -952,7 +937,7 @@
     </header>
 
     <div class="workspace">
-      <section class="panel input-panel">
+      <section class="panel">
         <div class="panel-head">
           <h2 id="formHeading">財務與目標輸入</h2>
           <span class="tag" id="formTag">參數設定</span>
