@@ -200,6 +200,12 @@
       align-items: start;
     }
 
+    .input-panel {
+      position: sticky;
+      top: 24px;
+      z-index: 10;
+    }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -635,6 +641,8 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .rec-lines {
@@ -860,12 +868,16 @@
       font-weight: 600;
     }
 
-    /* 平板直式與較窄螢幕：改為上下堆疊，避免左右並排擁擠 */
+    /* 平板直式與較窄螢幕：改為上下堆疊並取消跟隨捲動 */
     @media (max-width: 1024px) {
       .workspace,
       .split-meters,
       .kpi-band {
         grid-template-columns: 1fr;
+      }
+      .input-panel {
+        position: static;
+        top: auto;
       }
     }
 
@@ -935,7 +947,7 @@
     </header>
 
     <div class="workspace">
-      <section class="panel">
+      <section class="panel input-panel">
         <div class="panel-head">
           <h2 id="formHeading">財務與目標輸入</h2>
           <span class="tag" id="formTag">參數設定</span>
@@ -1068,7 +1080,7 @@
             <span class="tag nums" id="capacityBadge">資金能力評估</span>
           </div>
 
-          <div class="adv-section-title" id="recSectionTitle">建議觀察與投資標的</div>
+          <div class="adv-section-title" id="recSectionTitle">建議觀察的投資標的</div>
           <div class="rec-grid" id="recommendedStocksGrid"></div>
 
           <div class="adv-section-title" id="fitSectionTitle">想觀察標的 × 個人儲蓄與配置適配分析</div>
@@ -1628,13 +1640,12 @@
         deficitWarning: "目前每月固定支出大於月薪，建議先降低固定支出或增加收入。",
         efGapWarningPrefix: "依 6 個月固定支出計算，緊急預備金尚缺",
         advisorHeading: "投資理財建議",
-        recSectionTitle: "建議觀察與投資標的",
+        recSectionTitle: "建議觀察的投資標的",
         fitSectionTitle: "想觀察標的 × 個人儲蓄與配置適配分析",
         advReasonTitle: "資金與配置理由",
         tierHigh: "資金充裕型",
         tierStarter: "緩衝累積型",
         tierBalanced: "均衡配置型",
-        lblCompany: "公司",
         lblIndexLevel: "大盤位階",
         lblKline: "K線圖變化",
         lblVolume: "成交量變化",
@@ -1704,13 +1715,12 @@
         deficitWarning: "Monthly fixed expenses exceed monthly income; consider trimming expenses or raising income.",
         efGapWarningPrefix: "Based on 6 months of fixed expenses, emergency fund is short by",
         advisorHeading: "Investment & Wealth Advice",
-        recSectionTitle: "Recommended Watchlist & Investment Picks",
+        recSectionTitle: "Recommended Watchlist Investments",
         fitSectionTitle: "Watchlist Fit vs. Savings & Allocation Profile",
         advReasonTitle: "Capital & Allocation Rationale",
         tierHigh: "High-Capital Tier",
         tierStarter: "Buffer-Building Tier",
         tierBalanced: "Balanced Allocation Tier",
-        lblCompany: "Company",
         lblIndexLevel: "Market Level",
         lblKline: "Candlestick Trend",
         lblVolume: "Volume Trend",
@@ -1965,7 +1975,7 @@
 
       const isEn = currentLang === "en";
       const picked = sorted.slice(0, 10).map((item) => {
-        const companyVal = isEn ? `${item.nameEn || item.name} (${item.code})` : `${item.name}（${item.code}）`;
+        const titleName = isEn ? item.nameEn || item.name : item.name;
         const idxVal = isEn ? item.indexLevelEn || item.indexLevel : item.indexLevel;
         const klineVal = isEn ? item.klineEn || item.kline : item.kline;
         const volVal = isEn ? item.volumeEn || item.volume : item.volume;
@@ -1973,7 +1983,6 @@
         const sep = isEn ? ": " : "：";
 
         const detailText = [
-          `${t("lblCompany")}${sep}${companyVal}`,
           `${t("lblIndexLevel")}${sep}${idxVal}`,
           `${t("lblKline")}${sep}${klineVal}`,
           `${t("lblVolume")}${sep}${volVal}`,
@@ -1982,6 +1991,7 @@
 
         return {
           code: item.code,
+          titleText: `${item.code} · ${titleName}`,
           categoryLabel: displayCategory(item),
           detailText,
         };
@@ -2180,7 +2190,7 @@
           (item) => `
             <div class="rec-card">
               <div class="rec-top">
-                <span class="rec-code">${item.code}</span>
+                <span class="rec-code">${item.titleText || item.code}</span>
                 <span class="rec-cat">${item.categoryLabel}</span>
               </div>
               <div class="rec-lines">${item.detailText}</div>
