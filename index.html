@@ -197,12 +197,14 @@
       display: grid;
       grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
       gap: 26px;
-      align-items: start;
+      align-items: end;
     }
 
     .input-panel {
       position: sticky;
-      top: 24px;
+      top: calc(100vh - 100%);
+      max-height: calc(100dvh - 48px);
+      overflow-y: auto;
       z-index: 10;
     }
 
@@ -874,10 +876,13 @@
       .split-meters,
       .kpi-band {
         grid-template-columns: 1fr;
+        align-items: start;
       }
       .input-panel {
         position: static;
         top: auto;
+        max-height: none;
+        overflow-y: visible;
       }
     }
 
@@ -1021,7 +1026,6 @@
         <section class="panel">
           <div class="panel-head">
             <h2 id="planHeading">每月配置與安全緩衝試算</h2>
-            <span class="tag nums" id="efTargetBadge">預備金目標：--</span>
           </div>
 
           <div class="kpi-band">
@@ -1077,7 +1081,6 @@
         <section class="panel">
           <div class="panel-head">
             <h2 id="advisorHeading">投資理財建議</h2>
-            <span class="tag nums" id="capacityBadge">資金能力評估</span>
           </div>
 
           <div class="adv-section-title" id="recSectionTitle">建議觀察的投資標的</div>
@@ -1621,7 +1624,6 @@
         noSelectionText: "尚未勾選任何標的",
         submitBtn: "開始試算",
         planHeading: "每月配置與安全緩衝試算",
-        efTargetPrefix: "預備金目標",
         kpiSurplus: "每月結餘",
         kpiSave: "建議每月儲蓄",
         kpiInvest: "建議每月投資",
@@ -1643,9 +1645,6 @@
         recSectionTitle: "建議觀察的投資標的",
         fitSectionTitle: "想觀察標的 × 個人儲蓄與配置適配分析",
         advReasonTitle: "資金與配置理由",
-        tierHigh: "資金充裕型",
-        tierStarter: "緩衝累積型",
-        tierBalanced: "均衡配置型",
         lblIndexLevel: "大盤位階",
         lblKline: "K線圖變化",
         lblVolume: "成交量變化",
@@ -1696,7 +1695,6 @@
         noSelectionText: "No tickers selected",
         submitBtn: "Calculate Plan",
         planHeading: "Monthly Allocation & Buffer",
-        efTargetPrefix: "Buffer Target",
         kpiSurplus: "Monthly Surplus",
         kpiSave: "Suggested Savings",
         kpiInvest: "Suggested Investing",
@@ -1718,9 +1716,6 @@
         recSectionTitle: "Recommended Watchlist Investments",
         fitSectionTitle: "Watchlist Fit vs. Savings & Allocation Profile",
         advReasonTitle: "Capital & Allocation Rationale",
-        tierHigh: "High-Capital Tier",
-        tierStarter: "Buffer-Building Tier",
-        tierBalanced: "Balanced Allocation Tier",
         lblIndexLevel: "Market Level",
         lblKline: "Candlestick Trend",
         lblVolume: "Volume Trend",
@@ -1869,8 +1864,8 @@
       listEl.innerHTML = matches
         .map((item) => {
           const checked = selected.has(item.code) ? "checked" : "";
-          const sep = currentLang === "en" ? " · " : "（";
-          const endSep = currentLang === "en" ? "" : "）";
+          const sep = currentLang === "en" ? " (" : "（";
+          const endSep = currentLang === "en" ? ")" : "）";
           return `
             <label class="picker-item">
               <span class="picker-item-left">
@@ -1976,22 +1971,24 @@
       const isEn = currentLang === "en";
       const picked = sorted.slice(0, 10).map((item) => {
         const titleName = isEn ? item.nameEn || item.name : item.name;
+        const sep = isEn ? " (" : "（";
+        const endSep = isEn ? ")" : "）";
         const idxVal = isEn ? item.indexLevelEn || item.indexLevel : item.indexLevel;
         const klineVal = isEn ? item.klineEn || item.kline : item.kline;
         const volVal = isEn ? item.volumeEn || item.volume : item.volume;
         const revVal = isEn ? item.revEpsEn || item.revEps : item.revEps;
-        const sep = isEn ? ": " : "：";
+        const lineSep = isEn ? ": " : "：";
 
         const detailText = [
-          `${t("lblIndexLevel")}${sep}${idxVal}`,
-          `${t("lblKline")}${sep}${klineVal}`,
-          `${t("lblVolume")}${sep}${volVal}`,
-          `${t("lblRevEps")}${sep}${revVal}`,
+          `${t("lblIndexLevel")}${lineSep}${idxVal}`,
+          `${t("lblKline")}${lineSep}${klineVal}`,
+          `${t("lblVolume")}${lineSep}${volVal}`,
+          `${t("lblRevEps")}${lineSep}${revVal}`,
         ].join("\n");
 
         return {
           code: item.code,
-          titleText: `${item.code} · ${titleName}`,
+          titleText: `${titleName}${sep}${item.code}${endSep}`,
           categoryLabel: displayCategory(item),
           detailText,
         };
@@ -2098,13 +2095,6 @@
       const { tier, picked } = recommendTenStocks(input, surplus, efGap);
       const fits = evaluateWatchlistFit(input.tickers || [], input, surplus, efGap);
 
-      const tierLabel =
-        tier === "high_capital"
-          ? t("tierHigh")
-          : tier === "starter_tight"
-            ? t("tierStarter")
-            : t("tierBalanced");
-
       const riskDisplay = displayRiskLabel(input.risk_level);
       const reasonText =
         currentLang === "en"
@@ -2124,7 +2114,7 @@
         },
         market,
         advisor: {
-          tierLabel,
+          tier,
           recommended: picked,
           fits,
           allocation_reason: reasonText,
@@ -2141,7 +2131,6 @@
       document.getElementById("suggestedInvest").textContent = fmtMoney(plan.suggested_monthly_invest);
 
       const sep = currentLang === "en" ? ": " : "：";
-      document.getElementById("efTargetBadge").textContent = `${t("efTargetPrefix")}${sep}${fmtMoney(plan.emergency_fund_target)}`;
       document.getElementById("efGapText").textContent = `${t("efGapPrefix")}${sep}${fmtMoney(plan.emergency_fund_gap)}`;
 
       const total = Math.max(0, (plan.suggested_monthly_save || 0) + (plan.suggested_monthly_invest || 0));
@@ -2182,7 +2171,6 @@
 
     function renderAdvisor(advisor) {
       if (!advisor) return;
-      document.getElementById("capacityBadge").textContent = advisor.tierLabel || t("advisorHeading");
 
       const recGrid = document.getElementById("recommendedStocksGrid");
       recGrid.innerHTML = (advisor.recommended || [])
